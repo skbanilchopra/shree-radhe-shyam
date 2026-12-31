@@ -9,35 +9,44 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Rozha+One&family=Tiro+Hindi:ital@0;1&family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
 
     <style>
-        body { 
-            background: linear-gradient(135deg, #1a0b00 0%, #000000 100%); 
-            color: white; font-family: 'Poppins', sans-serif; 
-            text-align: center; margin: 0; padding: 15px; min-height: 100vh;
-            overflow-x: hidden; /* Prevent horizontal scroll */
+        * { box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(135deg, #1a0b00 0%, #000000 100%);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 15px;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* --- SPLASH SCREEN CSS --- */
+        /* --- SPLASH SCREEN --- */
         #splash-screen {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(135deg, #000428 0%, #004e92 100%); /* Deep Blue Theme */
+            inset: 0;
+            background: linear-gradient(135deg, #000428 0%, #004e92 100%);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             z-index: 9999;
-            transition: opacity 1s ease-out, visibility 1s;
+            transition: opacity 0.6s ease-out, visibility 0.6s;
+            cursor: pointer;
         }
-        
+
         #splash-screen.hidden {
             opacity: 0;
             visibility: hidden;
+            pointer-events: none;
         }
 
         .splash-content h1 {
             font-family: 'Rozha One', serif;
             font-size: 3rem;
-            color: #FFD700; /* Gold */
+            color: #FFD700;
             text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
             margin-bottom: 10px;
             animation: float 3s ease-in-out infinite;
@@ -50,6 +59,13 @@
             letter-spacing: 2px;
         }
 
+        .splash-skip {
+            position: absolute;
+            bottom: 30px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
         .loader {
             margin-top: 30px;
             width: 40px;
@@ -60,75 +76,162 @@
             animation: spin 1s linear infinite;
         }
 
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
-        /* ------------------------- */
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
 
         h2 {
-            font-family: 'Rozha One', serif; color: #FF9800;
-            margin: 5px 0 15px 0; text-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+            font-family: 'Rozha One', serif;
+            color: #FF9800;
+            margin: 5px 0 15px 0;
+            text-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
         }
-        .canvas-container {
-            display: inline-block; padding: 5px; border-radius: 15px;
-            background: linear-gradient(45deg, #FF9800, #FFD700, #FF9800);
-            box-shadow: 0 0 25px rgba(255, 152, 0, 0.4); margin-bottom: 20px;
-        }
-        canvas { display: block; width: 100%; max-width: 350px; border-radius: 12px; background: #000; }
-        
-        .controls {
-            background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px;
-            padding: 15px; margin-top: 10px; max-width: 500px; margin-left: auto; margin-right: auto;
-        }
-        
-        /* Control Rows */
-        .control-row {
-            display: flex; gap: 10px; align-items: center; margin-bottom: 12px;
-        }
-        
-        select, input[type="color"] {
-            background: rgba(0,0,0,0.5); border: 1px solid #FFD700;
-            color: white; padding: 8px; border-radius: 8px;
-            font-family: 'Poppins', sans-serif; outline: none;
-        }
-        select { flex-grow: 1; }
-        input[type="color"] { width: 50px; height: 40px; padding: 0; cursor: pointer; }
 
-        /* Range Slider Styling */
-        input[type=range] {
-            flex-grow: 1; accent-color: #FFD700; cursor: pointer; height: 6px;
+        .canvas-container {
+            width: 100%;
+            max-width: 360px;
+            margin: 0 auto 20px;
+            padding: 5px;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #FF9800, #FFD700, #FF9800);
+            box-shadow: 0 0 25px rgba(255, 152, 0, 0.4);
         }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            background: #000;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 15px;
+            margin-top: 10px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        select, input[type="color"] {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #FFD700;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+        }
+
+        select { flex-grow: 1; min-width: 0; }
+        input[type="color"] { width: 50px; height: 40px; padding: 0; cursor: pointer; flex-shrink: 0; }
+
+        input[type="range"] {
+            flex-grow: 1;
+            accent-color: #FFD700;
+            cursor: pointer;
+            height: 6px;
+        }
+
         .size-label { font-size: 14px; color: #FFD700; min-width: 30px; }
 
-        /* Buttons */
         .scroll-btn {
-            background: transparent; color: #FFD700; border: 2px solid #FFD700;
-            padding: 10px 25px; border-radius: 50px; font-size: 16px;
-            font-weight: bold; cursor: pointer; display: inline-flex;
-            align-items: center; gap: 10px; transition: 0.3s; margin-bottom: 10px;
+            background: transparent;
+            color: #FFD700;
+            border: 2px solid #FFD700;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            margin-bottom: 10px;
         }
+
         .scroll-btn:active { transform: scale(0.95); background: rgba(255, 215, 0, 0.1); }
-        
-        .gallery-label { font-size: 13px; color: #aaa; margin: 15px 0 5px 0; text-transform: uppercase; letter-spacing: 1px;}
-        .scroll-gallery { display: flex; overflow-x: auto; gap: 12px; padding: 5px; margin-bottom: 20px; }
+
+        .gallery-label {
+            font-size: 13px;
+            color: #aaa;
+            margin: 15px 0 5px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .scroll-gallery {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            padding: 5px;
+            margin-bottom: 20px;
+            scrollbar-width: thin;
+        }
+
         .scroll-gallery img {
-            width: 70px; height: 70px; object-fit: cover; border-radius: 12px; 
-            border: 2px solid rgba(255,255,255,0.2); cursor: pointer; transition: 0.3s;
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: 0.3s;
+            flex-shrink: 0;
         }
-        .scroll-gallery img:active { border-color: #FFD700; }
-        
-        .action-buttons { display: flex; gap: 10px; flex-direction: column; }
-        
+
+        .scroll-gallery img.active {
+            border-color: #FFD700;
+            transform: scale(1.05);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+        }
+
         .share-btn, .download-btn {
-            color: white; border: none; padding: 16px 0; border-radius: 50px;
-            font-size: 18px; font-weight: bold; width: 100%;
-            font-family: 'Poppins', sans-serif; text-transform: uppercase;
-            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+            color: white;
+            border: none;
+            padding: 16px 0;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            width: 100%;
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.2s;
         }
+
+        .share-btn:active, .download-btn:active { transform: scale(0.97); }
+
         .share-btn {
             background: linear-gradient(45deg, #25D366, #128C7E);
-            box-shadow: 0 0 20px rgba(37, 211, 102, 0.5); animation: pulse 2s infinite;
+            box-shadow: 0 0 20px rgba(37, 211, 102, 0.5);
+            animation: pulse 2s infinite;
         }
+
         .download-btn {
             background: linear-gradient(45deg, #6c5ce7, #a29bfe);
             box-shadow: 0 0 15px rgba(108, 92, 231, 0.5);
@@ -139,6 +242,30 @@
             70% { box-shadow: 0 0 0 10px rgba(37, 211, 102, 0); }
             100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
         }
+
+        /* Toast notifications */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #FFD700;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 10000;
+            border: 1px solid #FFD700;
+            max-width: 90%;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        #toast.show { opacity: 1; }
     </style>
 </head>
 
@@ -149,8 +276,10 @@
             <h1>Jay Shree Radhe</h1>
             <p>Creating Magic...</p>
             <div class="loader"></div>
+            <p class="splash-skip">Tap to skip</p>
         </div>
     </div>
+
     <h2>✨ Suvichar Maker ✨</h2>
 
     <div class="canvas-container">
@@ -158,24 +287,24 @@
     </div>
 
     <div class="controls">
-        
+
         <div class="control-row">
-            <select id="fontSelect" onchange="updateStyle()">
+            <select id="fontSelect">
                 <option value="'Poppins', sans-serif">Poppins (Simple)</option>
                 <option value="'Rozha One', serif">Rozha One (Bold)</option>
                 <option value="'Tiro Hindi', serif">Tiro Hindi (Classic)</option>
                 <option value="'Baloo 2', cursive">Baloo 2 (Modern)</option>
             </select>
-            <input type="color" id="colorPicker" value="#FFFFFF" onchange="updateStyle()">
+            <input type="color" id="colorPicker" value="#FFFFFF">
         </div>
 
         <div class="control-row">
             <i class="fas fa-text-height" style="color: #FFD700;"></i>
-            <input type="range" id="sizeSlider" min="30" max="150" value="60" oninput="updateStyle()">
+            <input type="range" id="sizeSlider" min="30" max="150" value="60">
             <span id="sizeValue" class="size-label">60</span>
         </div>
 
-        <button class="scroll-btn refresh" onclick="getRandomQuote()">
+        <button class="scroll-btn refresh" id="newQuoteBtn">
             <i class="fas fa-sync-alt"></i> नया सुविचार
         </button>
 
@@ -183,180 +312,470 @@
         <div class="scroll-gallery" id="miniGallery"></div>
 
         <div class="action-buttons">
-            <button onclick="downloadCanvas()" class="download-btn">
+            <button id="downloadBtn" class="download-btn">
                 <i class="fas fa-download"></i> Save Image
             </button>
 
-            <button onclick="shareCanvas()" class="share-btn">
+            <button id="shareBtn" class="share-btn">
                 <i class="fab fa-whatsapp"></i> Share on WhatsApp
             </button>
         </div>
     </div>
 
 <script>
-// --- SPLASH SCREEN LOGIC ---
-window.onload = function() {
-    setTimeout(function() {
-        const splash = document.getElementById('splash-screen');
-        splash.classList.add('hidden');
-        // Splash hatne ke baad hi main init call karein taaki transition smooth ho
-        init();
-    }, 2500); // 2.5 seconds
-};
-// ---------------------------
+(function () {
+    "use strict";
 
-const canvas = document.getElementById('myCanvas');
-const ctx = canvas.getContext('2d');
+    /* =========================================================
+       CONFIG
+    ========================================================= */
 
-const rootPath = "https://skbanilchopra.github.io/shree-radhe-shyam/";
-const imagePath = rootPath;
-const quotesFileUrl = rootPath + "quotes.json";
+    const CONFIG = {
+        rootPath: "https://skbanilchopra.github.io/shree-radhe-shyam/",
+        quotesUrl: "quotes.json",
+        defaultBackground: "bg1.webp",
+        galleryCount: 50,
+        splashDuration: 2000,
+        fallbackQuotes: [
+            { text: "जय श्री राधे कृष्णा" },
+            { text: "जहाँ प्रेम है, वहीं भगवान है।" },
+            { text: "मन को शांत रखो, सब कुछ अच्छा होगा।" }
+        ]
+    };
 
-let allQuotes = ["Jai Shree Radhe Shyam"];
-let currentQuote = "Loading...";
-let currentBg = new Image();
+    /* =========================================================
+       STATE
+    ========================================================= */
 
-// Styling State
-let currentFont = "'Poppins', sans-serif";
-let currentColor = "#FFFFFF";
-let currentSize = 60;
+    const state = {
+        allQuotes: [...CONFIG.fallbackQuotes],
+        currentQuote: CONFIG.fallbackQuotes[0].text,
+        currentBg: null,
+        currentFont: "'Poppins', sans-serif",
+        currentColor: "#FFFFFF",
+        currentSize: 60,
+        initialized: false,
+        drawPending: false,
+        lastQuoteIndex: -1
+    };
 
-// Note: init() ab window.onload ke andar splash ke baad call hoga
+    /* =========================================================
+       DOM
+    ========================================================= */
 
-function init() {
-    currentBg.src = imagePath + "bg1.webp";
-    currentBg.crossOrigin = "Anonymous";
+    const canvas = document.getElementById("myCanvas");
+    const ctx = canvas.getContext("2d");
+    const splash = document.getElementById("splash-screen");
+    const fontSelect = document.getElementById("fontSelect");
+    const colorPicker = document.getElementById("colorPicker");
+    const sizeSlider = document.getElementById("sizeSlider");
+    const sizeValue = document.getElementById("sizeValue");
+    const newQuoteBtn = document.getElementById("newQuoteBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const galleryDiv = document.getElementById("miniGallery");
 
-    fetch(quotesFileUrl + "?t=" + new Date().getTime())
-        .then(r => r.json())
-        .then(data => { 
-            allQuotes = data.quotes; 
-            getRandomQuote(); 
-        })
-        .catch(e => {
-            currentQuote = "Jai Shree Radhe Shyam";
-            if (currentBg.complete) draw();
+    /* =========================================================
+       UTILITIES
+    ========================================================= */
+
+    let toastTimeout = null;
+    function showToast(message, duration = 2500) {
+        let toast = document.getElementById("toast");
+        if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "toast";
+            document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove("show"), duration);
+    }
+
+    function scheduleDraw() {
+        if (state.drawPending) return;
+        state.drawPending = true;
+        requestAnimationFrame(() => {
+            state.drawPending = false;
+            draw();
         });
-
-    currentBg.onload = function () { draw(); }
-}
-
-function getRandomQuote() {
-    if (allQuotes.length > 0) {
-        const randomIndex = Math.floor(Math.random() * allQuotes.length);
-        currentQuote = allQuotes[randomIndex].text;
-        if (currentBg.complete) draw();
     }
 
-    const icon = document.querySelector('.fa-sync-alt');
-    if (icon) {
-        icon.style.transition = "transform 0.5s";
-        icon.style.transform = "rotate(180deg)";
-        setTimeout(() => icon.style.transform = "rotate(0deg)", 500);
+    /* =========================================================
+       IMAGE LOADING (safe — no race condition)
+    ========================================================= */
+
+    function loadImage(src) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = "Anonymous";
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error("Image failed: " + src));
+            img.src = src;
+        });
     }
-}
 
-// Update Style (Font, Color, Size)
-function updateStyle() {
-    currentFont = document.getElementById('fontSelect').value;
-    currentColor = document.getElementById('colorPicker').value;
-    currentSize = document.getElementById('sizeSlider').value;
-    
-    // Update the label text
-    document.getElementById('sizeValue').innerText = currentSize;
-    
-    draw();
-}
-
-function draw() {
-    ctx.drawImage(currentBg, 0, 0, canvas.width, canvas.height);
-
-    let gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    gradient.addColorStop(0, "rgba(0,0,0,0.3)");
-    gradient.addColorStop(1, "rgba(0,0,0,0.7)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Apply Dynamic Styles
-    ctx.font = "bold " + currentSize + "px " + currentFont;
-    ctx.fillStyle = currentColor;
-    
-    ctx.textAlign = "center";
-    ctx.shadowColor = "rgba(0,0,0,0.8)";
-    ctx.shadowBlur = 20;
-    ctx.shadowOffsetX = 4;
-    ctx.shadowOffsetY = 4;
-
-    wrapText(ctx, currentQuote, canvas.width / 2, canvas.height / 2, 900, parseInt(currentSize) + 40);
-
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "rgba(255, 152, 0, 0.9)";
-    ctx.fillRect(0, canvas.height - 100, canvas.width, 100);
-
-    ctx.font = "bold 35px 'Poppins', sans-serif";
-    ctx.fillStyle = "black";
-    ctx.fillText("✨ Shree Radhe Shyam App ✨", canvas.width / 2, canvas.height - 35);
-}
-
-function wrapText(context, text, x, y, maxWidth, lineHeight) {
-    let words = text.split(' ');
-    let line = '';
-
-    // Adjust Y position based on text length to center it
-    let estimatedLines = Math.ceil((context.measureText(text).width) / maxWidth); 
-    if(estimatedLines < 1) estimatedLines = 1;
-    y -= (lineHeight * estimatedLines) / 2;
-
-    for (let i = 0; i < words.length; i++) {
-        let testLine = line + words[i] + ' ';
-        let metrics = context.measureText(testLine);
-        if (metrics.width > maxWidth && i > 0) {
-            context.fillText(line, x, y);
-            line = words[i] + ' ';
-            y += lineHeight;
-        } else {
-            line = testLine;
+    async function setBackground(src) {
+        try {
+            const img = await loadImage(src);
+            state.currentBg = img;
+            scheduleDraw();
+            return true;
+        } catch (err) {
+            console.warn(err.message);
+            return false;
         }
     }
-    context.fillText(line, x, y);
-}
 
-const galleryDiv = document.getElementById('miniGallery');
-for (let i = 1; i <= 50; i++) {
-    let img = document.createElement('img');
-    img.src = imagePath + "bg" + i + ".webp";
-    img.crossOrigin = "Anonymous";
-    img.onclick = function () {
-        currentBg.src = this.src;
-        currentBg.onload = draw;
-    };
-    galleryDiv.appendChild(img);
-}
+    /* =========================================================
+       QUOTES
+    ========================================================= */
 
-function downloadCanvas() {
-    var link = document.createElement('a');
-    link.download = 'suvichar_shree_radhe_shyam.png';
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-}
+    async function loadQuotes() {
+        try {
+            const url = CONFIG.rootPath + CONFIG.quotesUrl + "?t=" + Date.now();
+            const res = await fetch(url);
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const data = await res.json();
 
-function shareCanvas() {
-    var dataURL = canvas.toDataURL("image/png");
-
-    if (typeof Android !== "undefined") {
-        Android.shareBase64Image(dataURL);
-        return;
+            if (Array.isArray(data?.quotes) && data.quotes.length > 0) {
+                // Normalize: ensure each entry has a .text property
+                state.allQuotes = data.quotes
+                    .map(q => (typeof q === "string" ? { text: q } : q))
+                    .filter(q => q && typeof q.text === "string" && q.text.trim());
+            }
+        } catch (err) {
+            console.warn("Quotes fetch failed, using fallback:", err.message);
+            // state.allQuotes already has fallbackQuotes
+        }
     }
 
-    alert("Share feature App me best chalta hai. Image download ho rahi hai...");
-    downloadCanvas();
-    
-    var ask = confirm("Kya aap App download karna chahte hain?");
-    if (ask) {
-        window.location.href = "https://skbanilchopra.github.io/shree-radhe-shyam/app.apk";
-    }
-}
+    function getRandomQuote() {
+        if (!state.allQuotes.length) return;
 
+        // Avoid same quote twice in a row
+        let index = state.lastQuoteIndex;
+        if (state.allQuotes.length > 1) {
+            let attempts = 0;
+            while (index === state.lastQuoteIndex && attempts < 10) {
+                index = Math.floor(Math.random() * state.allQuotes.length);
+                attempts++;
+            }
+        } else {
+            index = 0;
+        }
+
+        state.lastQuoteIndex = index;
+        state.currentQuote = state.allQuotes[index].text;
+
+        if (state.currentBg) scheduleDraw();
+
+        // Spin icon animation
+        const icon = newQuoteBtn.querySelector(".fa-sync-alt");
+        if (icon) {
+            icon.style.transition = "transform 0.5s";
+            icon.style.transform = "rotate(180deg)";
+            setTimeout(() => { icon.style.transform = "rotate(0deg)"; }, 500);
+        }
+    }
+
+    /* =========================================================
+       TEXT WRAPPING (safe for long quotes & bottom bar)
+    ========================================================= */
+
+    function wrapText(context, text, x, yTop, maxWidth, lineHeight, availableHeight) {
+        if (!text || !text.trim()) return 0;
+
+        const words = text.split(/\s+/);
+        const lines = [];
+        let line = "";
+
+        for (let i = 0; i < words.length; i++) {
+            const testLine = line + words[i] + " ";
+            const width = context.measureText(testLine).width;
+
+            if (width > maxWidth && i > 0) {
+                lines.push(line.trim());
+                line = words[i] + " ";
+            } else {
+                line = testLine;
+            }
+        }
+        lines.push(line.trim());
+
+        // Center vertically within availableHeight
+        const totalHeight = lines.length * lineHeight;
+        let startY = yTop + (availableHeight - totalHeight) / 2 + lineHeight * 0.75;
+
+        // Clamp so text stays inside area
+        if (startY < yTop + lineHeight * 0.75) startY = yTop + lineHeight * 0.75;
+
+        for (let i = 0; i < lines.length; i++) {
+            context.fillText(lines[i], x, startY + i * lineHeight);
+        }
+        return lines.length;
+    }
+
+    /* =========================================================
+       DRAW
+    ========================================================= */
+
+    function draw() {
+        // Clear canvas
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Background image
+        if (state.currentBg && state.currentBg.naturalWidth > 0) {
+            ctx.drawImage(state.currentBg, 0, 0, canvas.width, canvas.height);
+        }
+
+        // Dark gradient overlay
+        const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        gradient.addColorStop(0, "rgba(0, 0, 0, 0.35)");
+        gradient.addColorStop(1, "rgba(0, 0, 0, 0.75)");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Text styling
+        ctx.font = "bold " + state.currentSize + "px " + state.currentFont;
+        ctx.fillStyle = state.currentColor;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetX = 4;
+        ctx.shadowOffsetY = 4;
+
+        // Draw quote (centered in area above orange bar)
+        const bottomBarHeight = 100;
+        const topPadding = 60;
+        const availableHeight = canvas.height - bottomBarHeight - topPadding - 40;
+
+        wrapText(
+            ctx,
+            state.currentQuote,
+            canvas.width / 2,
+            topPadding,
+            900,
+            parseInt(state.currentSize, 10) + 40,
+            availableHeight
+        );
+
+        // Reset shadow
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+
+        // Footer bar
+        ctx.fillStyle = "rgba(255, 152, 0, 0.92)";
+        ctx.fillRect(0, canvas.height - bottomBarHeight, canvas.width, bottomBarHeight);
+
+        // Footer text
+        ctx.font = "bold 35px 'Poppins', sans-serif";
+        ctx.fillStyle = "#000";
+        ctx.textBaseline = "middle";
+        ctx.fillText(
+            "✨ Shree Radhe Shyam App ✨",
+            canvas.width / 2,
+            canvas.height - bottomBarHeight / 2
+        );
+    }
+
+    /* =========================================================
+       GALLERY
+    ========================================================= */
+
+    function buildGallery() {
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 1; i <= CONFIG.galleryCount; i++) {
+            const img = document.createElement("img");
+            img.src = CONFIG.rootPath + "bg" + i + ".webp";
+            img.crossOrigin = "Anonymous";
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.alt = "Background " + i;
+
+            img.onerror = function () {
+                // Hide broken images so user doesn't see empty boxes
+                this.style.display = "none";
+            };
+
+            img.onclick = async function () {
+                // Remove active from siblings
+                galleryDiv.querySelectorAll("img.active").forEach(el => el.classList.remove("active"));
+                this.classList.add("active");
+
+                const ok = await setBackground(this.src);
+                if (!ok) showToast("Background load नहीं हुआ");
+            };
+
+            fragment.appendChild(img);
+        }
+        galleryDiv.appendChild(fragment);
+    }
+
+    /* =========================================================
+       DOWNLOAD / SHARE
+    ========================================================= */
+
+    function getCanvasDataURL() {
+        try {
+            return canvas.toDataURL("image/png");
+        } catch (err) {
+            console.error("toDataURL failed:", err);
+            showToast("Image generate नहीं हुई। कृपया दोबारा try करें।");
+            return null;
+        }
+    }
+
+    function downloadCanvas() {
+        const dataURL = getCanvasDataURL();
+        if (!dataURL) return;
+
+        try {
+            const link = document.createElement("a");
+            link.download = "suvichar_shree_radhe_shyam_" + Date.now() + ".png";
+            link.href = dataURL;
+            link.click();
+            showToast("✅ Image saved!");
+        } catch (err) {
+            console.error("Download failed:", err);
+            showToast("Download failed");
+        }
+    }
+
+    async function shareCanvas() {
+        const dataURL = getCanvasDataURL();
+        if (!dataURL) return;
+
+        // Android app bridge
+        if (typeof Android !== "undefined" && Android.shareBase64Image) {
+            Android.shareBase64Image(dataURL);
+            return;
+        }
+
+        // Web Share API (modern mobile browsers)
+        if (navigator.share && navigator.canShare) {
+            try {
+                const blob = await (await fetch(dataURL)).blob();
+                const file = new File([blob], "suvichar.png", { type: "image/png" });
+                const shareData = {
+                    files: [file],
+                    title: "सुविचार",
+                    text: "जय श्री राधे कृष्णा ✨"
+                };
+
+                if (navigator.canShare(shareData)) {
+                    await navigator.share(shareData);
+                    return;
+                }
+            } catch (err) {
+                if (err.name === "AbortError") return; // User cancelled
+                console.warn("Web Share failed:", err);
+            }
+        }
+
+        // Fallback: download + hint
+        downloadCanvas();
+        showToast("Image download हुई — WhatsApp पर share करें 🕉️", 3500);
+    }
+
+    /* =========================================================
+       STYLE UPDATES
+    ========================================================= */
+
+    function updateStyle() {
+        state.currentFont = fontSelect.value;
+        state.currentColor = colorPicker.value;
+        state.currentSize = parseInt(sizeSlider.value, 10);
+        sizeValue.textContent = state.currentSize;
+        if (state.initialized) scheduleDraw();
+    }
+
+    /* =========================================================
+       INIT
+    ========================================================= */
+
+    async function bootstrap() {
+        if (state.initialized) return;
+        state.initialized = true;
+
+        // Wait for fonts to load so canvas uses correct font
+        if (document.fonts && document.fonts.ready) {
+            try {
+                await document.fonts.ready;
+            } catch (err) {
+                console.warn("Fonts ready failed:", err);
+            }
+        }
+
+        // Load initial background
+        await setBackground(CONFIG.rootPath + CONFIG.defaultBackground);
+
+        // Load quotes from JSON
+        await loadQuotes();
+
+        // Set initial quote
+        state.currentQuote = state.allQuotes[0].text;
+        scheduleDraw();
+
+        // Build gallery
+        buildGallery();
+
+        // Bind events (once)
+        fontSelect.addEventListener("change", updateStyle);
+        colorPicker.addEventListener("input", updateStyle);
+        sizeSlider.addEventListener("input", updateStyle);
+
+        newQuoteBtn.addEventListener("click", getRandomQuote);
+        downloadBtn.addEventListener("click", downloadCanvas);
+        shareBtn.addEventListener("click", shareCanvas);
+    }
+
+    /* =========================================================
+       SPLASH SCREEN
+    ========================================================= */
+
+    function hideSplash() {
+        if (!splash) return;
+        splash.classList.add("hidden");
+        // Bootstrap after splash begins fading
+        setTimeout(bootstrap, 100);
+    }
+
+    // Tap to skip splash
+    if (splash) {
+        splash.addEventListener("click", () => {
+            hideSplash();
+        });
+    }
+
+    // Auto-hide splash on load
+    window.addEventListener("load", () => {
+        setTimeout(hideSplash, CONFIG.splashDuration);
+    });
+
+    // Safety: if load never fires (rare), force bootstrap after 6s
+    setTimeout(() => {
+        if (!state.initialized) {
+            console.warn("Safety bootstrap fired");
+            hideSplash();
+        }
+    }, 6000);
+
+    /* =========================================================
+       CLEANUP
+    ========================================================= */
+
+    window.addEventListener("beforeunload", () => {
+        // Cancel any pending timers if needed
+        clearTimeout(toastTimeout);
+    });
+
+})();
 </script>
 
 </body>
